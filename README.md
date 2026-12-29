@@ -170,7 +170,7 @@ Clones run concurrently. Use `-t` to cap the number of concurrent clone threads.
 ### `raid env`
 
 - `raid env <name>` — apply a named environment: writes `.env` files into each repo and runs environment tasks
-- `raid env` — show the currently active environment
+- `raid env` — print the active environment to stdout. If none is active, Raid prints a notice to stderr.
 - `raid env list` — list available environments
 
 ### `raid context`

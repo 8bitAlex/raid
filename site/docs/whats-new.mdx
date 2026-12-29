@@ -9,7 +9,12 @@ description: Feature-by-feature release notes for Raid.
 
 User-visible changes per release, latest first. For full commit history see the [GitHub releases page](https://github.com/8bitalex/raid/releases).
 
-## 0.18.0 — upcoming
+## 0.18.1 — upcoming
+
+`raid env` now writes the active environment to stdout so that pipes and redirects
+receive the result. The notice when no environment is active stays on stderr.
+
+## 0.18.0
 
 A comprehensive code-review pass over the whole CLI. No new task types or commands; the changes below fix real bugs (crashes, deadlocks, silently skipped work, corrupted state) surfaced by the review.
 
