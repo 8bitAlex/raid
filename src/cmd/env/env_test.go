@@ -101,18 +101,19 @@ func TestCommand_noArgs_noActiveEnv(t *testing.T) {
 	resetEnvCmdState(t)
 	setupConfig(t)
 
-	var buf bytes.Buffer
+	var stdout, stderr bytes.Buffer
 	root := &cobra.Command{Use: "raid"}
 	root.PersistentFlags().Bool("json", false, "")
 	root.AddCommand(Command)
-	root.SetOut(&buf)
-	root.SetErr(&buf)
+	root.SetOut(&stdout)
+	root.SetErr(&stderr)
 	root.SetArgs([]string{"env"})
-	_ = root.Execute()
+	if err := root.Execute(); err != nil {
+		t.Fatal(err)
+	}
 
-	got := buf.String()
-	if !strings.Contains(got, "No active environment set") {
-		t.Errorf("Command with no args: got %q, want 'No active environment set.'", got)
+	if stdout.Len() != 0 || stderr.String() != "No active environment set.\n" {
+		t.Errorf("no active environment: stdout = %q, stderr = %q", stdout.String(), stderr.String())
 	}
 }
 
@@ -223,6 +224,42 @@ func TestCommand_envNotFound(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "nonexistent-env") {
 		t.Errorf("Command with missing env: error %q should mention name", err.Error())
+	}
+}
+
+func TestCommand_noArgs_defaultStdout(t *testing.T) {
+	setupConfig(t)
+	viper.Set("env", "dev")
+
+	// SetOut would mask Cobra's different defaults for Println and OutOrStdout.
+	out, err := os.CreateTemp(t.TempDir(), "stdout")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	old := os.Stdout
+	os.Stdout = out
+	defer func() { os.Stdout = old }()
+
+	if err := Command.RunE(&cobra.Command{}, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(out.Name())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "Active environment: dev\n" {
+		t.Errorf("stdout = %q, want the active environment", got)
+	}
+}
+
+func TestCommand_noArgs_writeError(t *testing.T) {
+	setupConfig(t)
+	viper.Set("env", "dev")
+	cmd := &cobra.Command{}
+	cmd.SetOut(failingWriter{})
+	if err := Command.RunE(cmd, nil); err == nil || !strings.Contains(err.Error(), "simulated write failure") {
+		t.Errorf("expected output failure, got %v", err)
 	}
 }
 

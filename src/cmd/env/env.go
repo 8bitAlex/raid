@@ -2,6 +2,7 @@ package env
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/8bitalex/raid/src/raid"
 	"github.com/8bitalex/raid/src/raid/env"
@@ -42,10 +43,10 @@ var Command = &cobra.Command{
 			}
 			if active == "" {
 				cmd.PrintErrln("No active environment set.")
-			} else {
-				cmd.Println("Active environment:", active)
+				return nil
 			}
-			return nil
+			_, err := fmt.Fprintln(cmd.OutOrStdout(), "Active environment:", active)
+			return err
 		}
 
 		name := args[0]
