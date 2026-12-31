@@ -88,7 +88,7 @@ Variables set this way take precedence over exported shell variables and OS envi
 
 ## Print
 
-Print a message to the terminal.
+Print a message to stdout. Raid applies `color` only when stdout is a terminal and `NO_COLOR` is unset or empty. Pipes, files, and MCP captures receive the message without added ANSI codes.
 
 ```yaml
 - type: Print
@@ -102,6 +102,8 @@ Print a message to the terminal.
 ```
 
 Use `Print` to structure long task sequences with clear section headers.
+
+For concurrent tasks on a terminal, `--no-prefix` hides the task label but leaves the message color enabled. Set `NO_COLOR=1` to keep the label and disable both colors.
 
 ---
 

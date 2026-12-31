@@ -442,7 +442,7 @@ Download a file from a URL.
 
 ### Print
 
-Print a formatted message to stdout. Useful for labelling steps in long task sequences.
+Print a message to stdout. Raid applies `color` only when stdout is a terminal and `NO_COLOR` is unset or empty. `--no-prefix` leaves the message color enabled.
 
 ```yaml
 - type: Print

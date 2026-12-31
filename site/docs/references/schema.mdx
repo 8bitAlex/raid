@@ -493,13 +493,13 @@ Set an environment variable for the duration of the command session.
 
 ### Print
 
-Print a message to the terminal.
+Print a message to stdout.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `type` | string | Yes | `"Print"` |
 | `message` | string | Yes | Message to print. Supports `$VAR` substitution unless `literal` is `true` |
-| `color` | string enum | No | Terminal color: `red`, `green`, `yellow`, `blue`, `cyan`, `white` |
+| `color` | string enum | No | `red`, `green`, `yellow`, `blue`, `cyan`, or `white`. Applies only when stdout is a TTY and `NO_COLOR` is unset or empty. |
 | `literal` | bool | No | Skip environment variable expansion in the message. Default: `false` |
 
 ---
