@@ -290,6 +290,22 @@ func TestIsTerminalSink_bytesBuffer(t *testing.T) {
 	}
 }
 
+func TestIsTerminalSink_unavailableFile(t *testing.T) {
+	if isTerminalSink((*os.File)(nil)) {
+		t.Error("nil file reported as TTY")
+	}
+	f, err := os.Open(os.DevNull)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if isTerminalSink(f) {
+		t.Error("closed file reported as TTY")
+	}
+}
+
 func TestIsTerminalSink_devNull(t *testing.T) {
 	f, err := os.OpenFile(os.DevNull, os.O_RDWR, 0)
 	if err != nil {

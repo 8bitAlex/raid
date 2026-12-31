@@ -9,7 +9,11 @@ description: Feature-by-feature release notes for Raid.
 
 User-visible changes per release, latest first. For full commit history see the [GitHub releases page](https://github.com/8bitalex/raid/releases).
 
-## 0.18.0 — upcoming
+## 0.18.1 — upcoming
+
+**`Print` respects `NO_COLOR` and redirection.** Raid now applies the requested message color only on a terminal with `NO_COLOR` unset or empty. Concurrent task labels remain visible when color is disabled on a terminal. See [#131](https://github.com/8bitAlex/raid/issues/131).
+
+## 0.18.0
 
 A comprehensive code-review pass over the whole CLI. No new task types or commands; the changes below fix real bugs (crashes, deadlocks, silently skipped work, corrupted state) surfaced by the review.
 

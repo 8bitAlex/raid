@@ -1042,7 +1042,9 @@ func execPrint(task Task) error {
 		lockedFprintf(sink, format, args...)
 	}
 
-	if task.Color != "" {
+	// A prefix already implies a TTY. Otherwise check the original stdout
+	// so sequential and --no-prefix tasks can still use message colors.
+	if task.Color != "" && !colorDisabled() && (wrapped || isTerminalSinkFn(commandStdout)) {
 		if code, ok := colorCodes[strings.ToLower(task.Color)]; ok {
 			emit("%s%s%s\n", code, msg, colorCodes["reset"])
 			return nil

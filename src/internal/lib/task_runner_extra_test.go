@@ -952,6 +952,74 @@ func TestExecPrint_withColor(t *testing.T) {
 	}
 }
 
+func TestExecPrintColor(t *testing.T) {
+	const green = "\x1b[32mhi\x1b[0m\n"
+	prefix := buildPrefix("print", colorForName("print"))
+	for _, tt := range []struct {
+		name                      string
+		tty, concurrent, noPrefix bool
+		noColor, color, want      string
+	}{
+		{"redirected", false, false, false, "", "green", "hi\n"},
+		{"tty", true, false, false, "", "GrEeN", green},
+		{"no color", true, false, false, "0", "green", "hi\n"},
+		{"unknown color", true, false, false, "", "unknown", "hi\n"},
+		{"concurrent", true, true, false, "", "green", prefix + green},
+		{"plain prefix", true, true, false, "1", "green", "[print] hi\n"},
+		{"no prefix", true, true, true, "", "green", green},
+		{"both disabled", true, true, true, "yes", "green", "hi\n"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			defer SetCommandOutput(&buf, io.Discard)()
+			defer SetPrefixDisabledForTest(tt.noPrefix)()
+			t.Setenv(noColorEnvVar, tt.noColor)
+			prev := isTerminalSinkFn
+			isTerminalSinkFn = func(w io.Writer) bool { return tt.tty && w == &buf }
+			defer func() { isTerminalSinkFn = prev }()
+
+			task := Task{Type: Print, Message: "hi", Color: tt.color, Concurrent: tt.concurrent}
+			if err := ExecuteTask(task); err != nil {
+				t.Fatal(err)
+			}
+			if got := buf.String(); got != tt.want {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestExecPrintNestedOutput(t *testing.T) {
+	t.Setenv(noColorEnvVar, "")
+	defer SetPrefixDisabledForTest(false)()
+	var tty, capture bytes.Buffer
+	prev := isTerminalSinkFn
+	isTerminalSinkFn = func(w io.Writer) bool { return w == &tty }
+	defer func() { isTerminalSinkFn = prev }()
+	defer SetCommandOutput(&tty, io.Discard)()
+
+	// Capture stdout only. Preserve even escape sequences supplied by the user.
+	const message = "[ok] \x1b[1m100%\x1b[0m"
+	task := Task{Type: Print, Message: message, Color: "green", Concurrent: true}
+	restore := SetCommandOutput(&capture, &tty)
+	err := ExecuteTasks([]Task{task, task})
+	restore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := capture.String(), strings.Repeat(message+"\n", 2); got != want {
+		t.Errorf("capture = %q, want %q", got, want)
+	}
+
+	task.Concurrent = false
+	if err := ExecuteTask(task); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := tty.String(), "\x1b[32m"+message+"\x1b[0m\n"; got != want {
+		t.Errorf("restored output = %q, want %q", got, want)
+	}
+}
+
 // --- SetCommandOutput ---
 
 // TestSetCommandOutput_redirectsAndRestores asserts the real behaviour of

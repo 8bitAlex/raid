@@ -85,7 +85,17 @@ func isTerminalSink(w io.Writer) bool {
 	if !ok {
 		return false
 	}
-	return term.IsTerminal(int(f.Fd()))
+	// File.Fd can switch a pipe to blocking mode and break write deadlines.
+	// Borrow the descriptor only for the duration of the terminal check.
+	conn, err := f.SyscallConn()
+	if err != nil {
+		return false
+	}
+	var terminal bool
+	err = conn.Control(func(fd uintptr) {
+		terminal = term.IsTerminal(int(fd))
+	})
+	return err == nil && terminal
 }
 
 // ANSI palette for the per-task prefix. Six high-contrast colors

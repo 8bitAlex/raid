@@ -73,7 +73,7 @@ When raid runs tasks with `concurrent: true`, their stdout/stderr lines are pref
 
 The task name comes from the [`name:`](../references/schema#task) field; tasks without a name fall back to their type (`Shell`, `Script`, `Git`). Colors are picked from a 6-color palette via a stable hash of the task label, so the same name always gets the same color across runs.
 
-**Suppressed on non-TTY sinks.** When raid's stdout isn't an interactive terminal — pipes, file redirects, CI logs, the MCP server's capture buffer — prefixing and color are both disabled. `raid <cmd> > log.txt` and `raid <cmd> | grep …` produce byte-identical output to today.
+**Suppressed on non-TTY sinks.** Raid checks stdout and stderr separately. It skips prefixes on pipes, file redirects, and MCP captures. [`Print`](../features/tasks#print) also skips message coloring when stdout goes to any of these destinations.
 
 **Sequential tasks are unprefixed.** Tasks without `concurrent: true` run one at a time in declared order, so their output is already unambiguous; prefixing them would just add visual noise.
 
@@ -81,8 +81,8 @@ The task name comes from the [`name:`](../references/schema#task) field; tasks w
 
 | Toggle | What it disables |
 |---|---|
-| `--no-prefix` / `RAID_NO_PREFIX=1` | Both the prefix and the color. Useful when you want the raw subprocess output even on a TTY. |
-| `NO_COLOR=1` (any non-empty value) | Strips ANSI color codes but keeps the prefix. Follows the [no-color.org](https://no-color.org/) convention. |
+| `--no-prefix` / `RAID_NO_PREFIX=1` | The prefix and its color. `Print` can still color the message on a terminal. |
+| `NO_COLOR=1` (any non-empty value) | Disables prefix and `Print` message colors while keeping the prefix. Follows the [no-color.org](https://no-color.org/) convention. |
 | `concurrent: false` | The task runs sequentially with the rest, so its output is naturally attributable by ordering. |
 
 **Trailing partial lines are flushed.** When a concurrent task exits without a final newline, raid emits the buffered partial line with its prefix so the last output is still attributed.
